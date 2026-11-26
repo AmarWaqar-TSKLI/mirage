@@ -7,7 +7,9 @@
 #   ./demo active           Mirage responds on its own (auto-intercept), then reset
 #   ./demo key              print the dashboard sign-in link (needed for Contain / Release)
 #
-#   ./demo attack [ARGS]    run the narrated attack on hacker 1 (ARGS go to op: --pause 15, --step, --fast)
+#   ./demo arm              switch Mirage to active WITHOUT clearing anything (for the story demo)
+#
+#   ./demo attack [K] [ARGS] run the narrated attack on hacker K, default 1 (ARGS go to op: --pause 6, --step, --fast)
 #   ./demo watch            the uplink monitor on hacker 1, for the isolation finale
 #
 #   ./demo hackers N        have N hacker machines in the lab (1 to 8, at 10.66.0.50, .52, .53 …)
@@ -62,6 +64,7 @@ case "${1:-help}" in
     reset) reset ;;
     observe) set_mode observe; reset ;;
     active) set_mode active; reset ;;
+    arm) set_mode active; say "history kept: every attacker so far stays on the dashboard" ;;
     hackers)
         n="${2:-3}"; [[ "$n" =~ ^[1-8]$ ]] || { echo "pick 1 to 8"; exit 1; }
         for k in $(seq 2 "$n"); do
@@ -74,6 +77,8 @@ case "${1:-help}" in
     hacker) exec docker exec -it "$(name_of "${2:-1}")" bash ;;
     attack)
         shift
+        k=1; [[ "${1:-}" =~ ^[1-8]$ ]] && { k="$1"; shift; }
+        connected "$k" || { echo "${R}hacker $k is not in the lab: ./demo hackers $k${X}"; exit 1; }
         # say which mode we are in before the attack starts, so nobody is surprised mid-demo
         case "$(mode)" in
             observe) printf '%s● OBSERVE%s Mirage only watches: this attack will get all the way in\n' "$G$B" "$X" ;;
@@ -81,7 +86,7 @@ case "${1:-help}" in
             *) printf '%scontroller not answering: ./demo up%s\n' "$R" "$X"; exit 1 ;;
         esac
         sleep 2
-        exec docker exec -it mirage-attacker-1 op "$@" ;;
+        exec docker exec -it "$(name_of "$k")" op "$@" ;;
     watch) exec docker exec -it mirage-attacker-1 op watch ;;
     swarm)
         gap="${2:-12}"; extra=$(hackers | grep -v '^1$' || true)
@@ -130,5 +135,5 @@ case "${1:-help}" in
     down)
         for k in $(hackers); do [ "$k" = 1 ] || docker rm -f "$(name_of "$k")" >/dev/null; done
         docker compose --profile eval down >/dev/null 2>&1; say "lab stopped" ;;
-    *) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//' ;;
+    *) sed -n "2,24p" "$0" | sed 's/^# \{0,1\}//' ;;
 esac
