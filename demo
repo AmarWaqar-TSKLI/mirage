@@ -100,9 +100,12 @@ case "${1:-help}" in
         # The same intruder on a second machine: hacker K logs in with the SSH
         # password hacker 1 stole from the backup .env. Mirage links the two.
         k="${2:-2}"; pass=$(python3 -c "import json; print(next(t['value']['password'] for t in json.load(open('config/honeytokens.local.json'))['honeytokens'] if t['id'] == 'ht-ssh-password'))")
+        login() { docker exec "$(name_of "$k")" sshpass -p "$pass" ssh -o LogLevel=ERROR -o ConnectTimeout=5 -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
+            -o PreferredAuthentications=password -o PubkeyAuthentication=no deploy@10.66.0.21 "whoami" >/dev/null 2>&1; }
         say "hacker $k ($(ip_of "$k")) logs in with the password hacker 1 stole…"
-        docker exec "$(name_of "$k")" sshpass -p "$pass" ssh -o LogLevel=ERROR -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
-            -o PreferredAuthentications=password -o PubkeyAuthentication=no deploy@10.66.0.21 "whoami" 2>&1 | tail -20 || true ;;
+        if login; then printf '  %s✔ logged in%s as deploy: the stolen password works\n' "$G" "$X"; else printf '  %s✖ refused%s\n' "$R" "$X"; fi
+        sleep 2; say "hacker $k tries again…"
+        if login; then printf '  %s✔ logged in again%s\n' "$G" "$X"; else printf '  %s%s✖ BLOCKED%s Mirage recognised its own bait: same intruder, new address\n' "$R" "$B" "$X"; fi ;;
     isolate)
         for k in ${2:-$(hackers)}; do
             connected "$k" || { say "hacker $k is already isolated"; continue; }
