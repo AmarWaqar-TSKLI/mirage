@@ -84,6 +84,10 @@ case "${1:-help}" in
         next "→ a new hacker attacks, Mirage is on guard"
         "$0" attack 3 --pause 6
         printf '\n%s▸ demo over%s\n' "$G$B" "$X" ;;
+    reset) reset ;;
+    observe) set_mode observe; reset ;;
+    active) set_mode active; reset ;;
+    arm) set_mode active; say "history kept: every attacker so far stays on the dashboard" ;;
     hackers)
         n="${2:-3}"; [[ "$n" =~ ^[1-8]$ ]] || { echo "pick 1 to 8"; exit 1; }
         for k in $(seq 2 "$n"); do
