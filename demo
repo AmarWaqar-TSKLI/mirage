@@ -1,6 +1,13 @@
 #!/usr/bin/env bash
 # Stage helper for the live demo. Run from the repo root on the host.
 #
+#   BEFORE CLASS
+#   ./demo setup            lab up, 3 hackers, Mirage only watching, board clear; prints the dashboard link
+#
+#   THE DEMO
+#   ./demo run              the whole demo; press ENTER between its three parts
+#
+#   OTHER
 #   ./demo up               start the whole lab
 #   ./demo reset            clean slate: clear the dashboard, unblock and reconnect every hacker
 #   ./demo observe          Mirage only watches (attackers get all the way in), then reset
@@ -61,10 +68,22 @@ case "${1:-help}" in
         say "starting the lab…"; docker compose --profile eval up -d >/dev/null 2>&1; wait_api
         say "lab is up · mode ${B}$(mode)${X}"; signin ;;
     key) signin ;;
-    reset) reset ;;
-    observe) set_mode observe; reset ;;
-    active) set_mode active; reset ;;
-    arm) set_mode active; say "history kept: every attacker so far stays on the dashboard" ;;
+    setup)
+        # Everything before the audience arrives: lab up, three hackers, Mirage only watching, board cleared.
+        docker info >/dev/null 2>&1 || { echo "${R}Docker is not running:${X} sudo systemctl start docker"; exit 1; }
+        "$0" up >/dev/null; "$0" hackers 3 >/dev/null; set_mode observe >/dev/null; reset >/dev/null
+        say "set up: 3 hackers in the lab, Mirage only watching, dashboard clear"; signin ;;
+    run)
+        # The whole demo in one go. Waits for ENTER between the three parts so the presenter sets the pace.
+        [ "$(mode)" = observe ] || { echo "${R}run ./demo setup first${X}"; exit 1; }
+        next() { printf '\n%s▸ press ENTER%s %s ' "$G$B" "$X" "$1"; read -r _; }
+        "$0" attack 1 --pause 6
+        next "→ the hacker comes back from a new machine"
+        set_mode active
+        "$0" reuse 2
+        next "→ a new hacker attacks, Mirage is on guard"
+        "$0" attack 3 --pause 6
+        printf '\n%s▸ demo over%s\n' "$G$B" "$X" ;;
     hackers)
         n="${2:-3}"; [[ "$n" =~ ^[1-8]$ ]] || { echo "pick 1 to 8"; exit 1; }
         for k in $(seq 2 "$n"); do
@@ -138,5 +157,5 @@ case "${1:-help}" in
     down)
         for k in $(hackers); do [ "$k" = 1 ] || docker rm -f "$(name_of "$k")" >/dev/null; done
         docker compose --profile eval down >/dev/null 2>&1; say "lab stopped" ;;
-    *) sed -n "2,24p" "$0" | sed 's/^# \{0,1\}//' ;;
+    *) sed -n "2,31p" "$0" | sed 's/^# \{0,1\}//' ;;
 esac

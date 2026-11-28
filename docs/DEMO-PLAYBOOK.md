@@ -1,159 +1,163 @@
-# Mirage live demo playbook
+# Mirage: presentation playbook
 
-About **12 minutes**, two people: the **Defender** narrates and drives the dashboard, the **Hacker** owns the attacker terminal. One laptop is enough.
+**9 minutes**, then 1 minute of questions. Three people, in this order:
 
-**On stage, nobody copy-pastes anything.** Each act starts with one command, and then the attack runs by itself. Between phases it shows a countdown (`▸ next PHASE 3 … ▓▓▓▓░░░░ 6s`). That countdown is your cue to look at the dashboard and talk.
-
-Every step uses real tools (nmap, gobuster, hydra, curl, ssh, aws) against the lab. Nothing on either screen is faked.
-
----
-
-## The screens
-
-| Where | What | Who |
+| Time | Who | What |
 |---|---|---|
-| **Projector, left half** | Dashboard <http://127.0.0.1:8000/>, full screen | Defender |
-| **Projector, right half** | Terminal **H**, big font (Ctrl + `+` three times) | Hacker |
-| **Laptop only** | Terminal **S** (stage), for the `./demo …` commands | Defender |
+| 0:00 – 1:35 | **Hussain** | Slides 1–4: intro, the problem, the idea, how it works |
+| 1:35 – 2:40 | **Haseeb** | Slides 5–6: the six baits, the threat score |
+| 2:40 – 5:40 | **Amar** | Live demo |
+| 5:40 – 7:10 | **All three** | Slide 8, work distribution: each person shows their code in VS Code |
+| 7:10 – 7:20 | **Hussain** | Slide 9: thank you, questions |
+| 7:20 – 10:00 | All | Questions (about 2½ minutes of spare time) |
 
-Both terminals start in the repo: `cd ~/Projects/IS_Project`
-
----
-
-## 30 minutes before
-
-```bash
-sudo systemctl start docker
-./demo up            # starts the lab and prints the dashboard sign-in link
-./demo hackers 3     # three hacker machines: 10.66.0.50, .52, .53
-./demo status        # everything "Up", all three hackers "connected"
-```
-- Open the **sign-in link** it printed (or `./demo key`), F11 for full screen. The top bar should say **Operator**: that key is what lets the dashboard's Intercept and Release buttons work.
-- Do one full practice run of all acts, then reset.
-
-## 1 minute before (in S)
-
-```bash
-./demo observe       # switches to watch-only and clears the board
-```
-Check that the dashboard says **"Airspace clear"** and the top chip says **"Observe only"**. When the Hacker starts the attack, the terminal first prints **● OBSERVE** or **● ACTIVE**. If it says the wrong one, press Ctrl+C and switch modes.
+By the time the demo starts, Hussain and Haseeb have already explained the decoys, the six baits and the threat score. **The demo does not explain the system again.** Amar runs one command and says, in a sentence, what is happening on screen.
 
 ---
 
-## Opening · The problem, and proof it's real (2:00)
+## Get the demo ready (before class)
 
-| Time | Do | Say |
+Do this before walking in. It takes about 30 seconds if the lab was built before.
+
+```bash
+cd ~/Projects/IS_Project
+sudo systemctl start docker     # only if Docker is not running
+./demo setup
+```
+
+`./demo setup` starts everything, puts 3 hacker machines in the lab, sets Mirage to only watch, clears the dashboard, and prints a **sign-in link** like `http://127.0.0.1:8000/#key=…`.
+
+Then open three desktops (Super + 1, 2, 3 to switch):
+
+| Desktop | What to open | Notes |
 |---|---|---|
-| 0:00 | Dashboard on screen, nothing happening | "Attackers who get into a company network usually go unnoticed for weeks. Normal tools look for known bad patterns and drown the team in false alarms. **Mirage turns that around: we fill the network with fake systems that no real employee ever touches.** The moment anyone touches one, it's an attacker, guaranteed." |
-| 0:30 | In **S** (put it on the projector for a moment): `./demo show` | "This isn't a video or a mock-up. Every box here is its own container on one isolated network with no internet: three decoys, Mirage's controller, a real staff website, normal employee traffic, and three hacker machines, each with its own IP." |
-| 1:00 | Point at the dashboard map | "These three bases look like a company website, a deploy server and cloud storage. **All three are fake.** We planted a trail of fake passwords and keys inside them, like breadcrumbs, leading to a fake spreadsheet of passwords: the crown jewel." |
-| 1:20 | Press **G** | "Top line: what's happening, in one sentence. This strip: the six baits, in order. The map: where each attacker is right now. Red is them, green is us." |
-| 1:45 | Press **G** again | "First, Mirage will only **watch**, so you can see how far a real attacker gets." |
+| **1 · Slides** | Browser: the deck, in Present mode (▶ button, top right) | Hussain and Haseeb present from here |
+| **2 · Demo** | **Left half:** browser with the sign-in link from `./demo setup` (the dashboard, port **8000**). **Right half:** a terminal in `~/Projects/IS_Project`, font made big (Ctrl + `+` three times) | The top bar of the dashboard must say **Operator**. If not, open the link again: `./demo key` prints it |
+| **3 · Code** | VS Code with the repo open, these tabs ready: `controller/app/decoy_control.py`, `controller/app/risk.py`, `controller/app/response_engine.py`, `controller/app/engine.py` | For the code part after the demo |
 
-### While the attack runs: lines to fill the countdowns
+Check before you start: the dashboard says **"Airspace clear"** and nothing is on the map.
 
-- **Point at the grey `$ …` lines in the hacker terminal:** "These are the real commands it's running: nmap, gobuster, hydra, ssh, the AWS command line. Real tools, real network traffic."
-- "Every decoy reports to Mirage in under a millisecond. That's why the map moves the instant the terminal does."
-- "The red diamond is how air-defence radars mark a hostile aircraft. Each attacker gets a track ID, a trail, and a heading toward its next target."
-- "No real user ever has a reason to read robots.txt or open a backup file. Touching bait is proof of bad intent, so there are no false alarms."
-- "The threat score rises with every bait: at 40 Mirage slows the attacker down, at 75 it blocks it everywhere."
-- "Everything the attacker sees as a win is something we wrote for them."
+> Do not run `docker system prune` before the evaluation. Rebuilding the lab takes about 30 minutes. If `./demo setup` is slow, that is what is happening: start early.
 
 ---
 
-## Act 1 · How far an attacker gets (observe mode, about 2:30)
+## Hussain · slides 1–4 (0:00 – 1:35)
 
-**Hacker types in H:** `./demo attack --pause 12`, then hands off the keyboard.
+**Slide 1 · Mirage** (15 s)
+"Hi, we are Group 5 and our project is Mirage. In one line: Mirage puts traps inside a network, catches the attackers who fall for them, and stops them on its own."
 
-| Time | Hacker screen (by itself) | Dashboard | Defender says during the countdown |
-|---|---|---|---|
-| 2:00 | **GHOSTLINE** banner, the objective, "operation starts" countdown | — | "This is the attacker's toolkit. Its goal is the finance spreadsheet." |
-| 2:05 | **Phase 1 · Recon**: 3 machines, 3 open ports | nothing | "A port scan touches no decoy service, so Mirage stays quiet. No false alarms." |
-| 2:20 | **Phase 2 · Enumerate**: `/backup`, `/login`, `/robots.txt` | **T-01 flies in**, "New hostile contact" | "The moment it touches a decoy it becomes a tracked target. Nobody legitimate touches these." |
-| 2:35 | **Phase 3**: `Disallow: /backup/` | chain **1** red, banner "Stage 1 of 6" | "That hint was planted. Bait one." |
-| 2:50 | **Phase 4**: **★ LOOT** SSH password | chain **2**, track turns **amber "Slowed"** | "It stole a password we wrote for it, and Mirage is already slowing it down." |
-| 3:05 | **Phase 5**: hydra fails, then the leaked password works | track flies to the **SSH server**, chain **3** | "It's on a server now. Also fake." |
-| 3:20 | **Phase 6**: **★ LOOT** AWS keys | chain **4** | "Cloud keys, planted." |
-| 3:35 | **Phase 7**: **★ LOOT** passwords.xlsx, **MISSION COMPLETE** | all 6 red, crown jewel **TAKEN** | "Left alone, it takes everything. **Now we switch the defence on, and send three attackers at once.**" |
+**Slide 2 · The problem** (30 s)
+"Once an attacker is inside a network, it looks like a normal user: it logs in, looks around, copies files. Firewalls only guard the door. Alarm systems only catch attacks they have seen before, and real alerts get lost among false ones. So attackers stay hidden for weeks."
 
-## Switch (0:20, in S)
+**Slide 3 · Our idea** (20 s)
+"Our idea: make the network lie. We plant fake systems and fake secrets that no real employee needs. So anyone who touches one can only be an attacker. No guessing, no false alarms."
 
+**Slide 4 · How it works** (30 s)
+"Three parts. The attacker, using real hacking tools. Three decoys: a fake company website, a fake server and fake cloud storage. And Mirage. Every time the attacker touches a decoy, the decoy tells Mirage, and Mirage decides what to do."
+"Haseeb will explain what the attacker finds and how Mirage decides."
+
+## Haseeb · slides 5–6 (1:35 – 2:40)
+
+**Slide 5 · Six baits** (35 s)
+"Inside the decoys we planted a trail of six baits, each leading to the next. robots.txt points to a hidden backup file. The backup file leaks a password. The password logs into our fake server, where the attacker finds cloud keys. The keys open our fake cloud storage, and inside is the prize: passwords.xlsx. Every bait is unique, so we always know what was taken and how deep the attacker got."
+
+**Slide 6 · The threat score** (30 s)
+"Every attacker gets a threat score from 0 to 100. Below 40, Mirage just watches. From 40, it slows the attacker down. At 75, it blocks it on every decoy and cuts its session. Nobody has to press anything."
+"Amar will now show it live." *(Skip slide 7 or show it for a second, then switch to Desktop 2.)*
+
+---
+
+## Amar · the demo (2:40 – 5:40)
+
+Switch to **Desktop 2**. Dashboard on the left, hacker terminal on the right.
+
+**Before typing** (10 s)
+"On the left is Mirage's dashboard. On the right is the hacker's machine. Right now Mirage is only watching."
+
+Type:
 ```bash
-./demo active        # switches to auto-intercept and clears the board
-```
-The chip turns **"Auto-intercept on"** and the dashboard goes back to "Airspace clear". The Hacker types `clear` in H.
-
----
-
-## Act 2 · Three attackers, Mirage fights back (active mode, about 2:00)
-
-Start both within a second or two of each other:
-
-| Who | Type |
-|---|---|
-| Hacker (H) | `./demo attack --pause 6` |
-| Defender (S) | `./demo swarm 8` (hackers 2 and 3 join, 8 s apart, running in the background) |
-
-| Time | Hacker screen | Dashboard | Say |
-|---|---|---|---|
-| 4:00 | Phases tick by with 6 s countdowns | **T-01**, then **T-02**, **T-03** fly in on their own lanes. "Tracking 3 hostiles". | "Three attackers from three machines. Mirage tracks each one separately." |
-| ~4:35 | ★ password, then Phase 5 logs in to the server and reads the AWS keys | T-01's threat dial passes **75** | "The first one crosses the line…" |
-| ~4:40 | In the countdown to Phase 6: **■ CONNECTION SEVERED ■**, then the big **MIRAGE** screen: *"THIS SYSTEM WAS NEVER REAL"* | At the same moment: **interceptor** from the radar, then **"Threat neutralized"** | "…intercepted automatically. No human pressed anything. It never got the keys out." |
-| ~4:50 | Lockout sweep: web, SSH, S3 all **✖ BLOCKED**, then **MISSION FAILED** | Track table: T-01 intercepted, T-02 and T-03 still red | "Everything it took was bait, and it's now blocked everywhere." |
-| ~5:20 | (hacker 1 is done) | T-02, then T-03 are intercepted. The takeover reads **"T-01, T-02, T-03 intercepted"**. | "And the other two, the same way. Three for three." |
-
----
-
-## Act 2b · Same intruder, new address (0:40)
-
-| Who | Type | What happens | Say |
-|---|---|---|---|
-| Defender (S) | `./demo hackers 4 && ./demo reuse 4` | A fresh machine, 10.66.0.54, logs in with the password T-01 stole. Banner **"Same intruder, new address · T-04 = T-01"**, a critical alert, and T-04 is contained at once. | "Changing machines doesn't help. The password it carries came from our bait, so Mirage knows it's the same intruder and blocks the new address instantly." |
-
-## Act 3 · Finale: cut them off (1:00)
-
-| Time | Who | Type | What happens | Say |
-|---|---|---|---|---|
-| 5:40 | Hacker (H) | `./demo watch` | **Uplink monitor**: web, SSH and S3 all **BLOCKED**, ticking every second | "The attacking machines are still on our network, rattling the doors." |
-| 6:00 | Defender (S) | `./demo isolate` | Every line turns **NO ROUTE**, then **■ HOST ISOLATED ■** | "So we do what real security tools do with a compromised machine: isolate it. All three are cut off. Game over." |
-
----
-
-## Wrap-up on the dashboard (1:30)
-
-| Click | Say |
-|---|---|
-| Rail → **Engagement** | "Contact, detected in under a millisecond, took the bait, intercepted. Every step timed." |
-| **Threat corridor** chart | "How deep they got, and exactly when we reacted." |
-| Rail → **Alerts**, then the **Stolen** and **ATT&CK** tabs | "Every alert, every bait taken, mapped to MITRE ATT&CK. That's the evidence for the security team." |
-| Rail → **Overview** | "Fake systems, planted bait, automatic interception. That's Mirage." |
-
-## After the demo (in S)
-
-```bash
-./demo restore
-./demo down
+./demo run
 ```
 
+The demo has three parts. It stops after each one and waits for you to press **Enter**, so take your time.
+
+### Part 1 · the hacker gets in (about 60 s)
+
+The attack runs by itself. A new phase starts about every 8 seconds, with a countdown bar in between. Say one short line per phase:
+
+| When the terminal shows | Say |
+|---|---|
+| PHASE 1–2 (RECON, ENUMERATE) | "It scans the network and looks for hidden pages." |
+| PHASE 3 (robots.txt) | "First bait. On the left: a hostile target, T-01." |
+| PHASE 4 (backup folder) | "The backup file. It now has a password." |
+| PHASE 5 (deploy box) | "It logs in to our fake server with that password." |
+| PHASE 6–7 (cloud keys, storage) | "Cloud keys, then the passwords file. All six baits." |
+| MISSION COMPLETE | "It took everything, and everything it took is fake." |
+
+The terminal now says **▸ press ENTER → the hacker comes back from a new machine**.
+
+### Part 2 · the hacker comes back (about 10 s)
+
+Say first: "Now we switch Mirage on. The hacker comes back from a different machine, with a different IP, using the password it stole."
+**Press Enter.**
+
+| Terminal shows | Say |
+|---|---|
+| ✔ logged in | "The password works once…" |
+| ✖ BLOCKED | "…and Mirage recognises its own bait. Different IP, same hacker. Blocked." |
+
+Point at the dashboard: it says **T-02 is T-01 on a new address**.
+
+The terminal now says **▸ press ENTER → a new hacker attacks, Mirage is on guard**.
+
+### Part 3 · a new hacker is stopped (about 45 s)
+
+Say first: "Last, a brand-new hacker, and this time Mirage is on guard from the start."
+**Press Enter.**
+
+| Terminal shows | Say |
+|---|---|
+| PHASE 1–4 | "Same moves as before. Watch its threat score climb on the dashboard." |
+| PHASE 5 (deploy box) | "It logs in. The score passes 75…" |
+| MISSION FAILED | "…blocked on every decoy. It never reached the cloud storage, and nobody pressed a button." |
+
+"That's the demo." Switch back to **Desktop 1** and go to **slide 8**.
+
 ---
+
+## All three · work distribution and code (5:40 – 7:10)
+
+Slide 8 stays up. Each person says one line about their part, then switches to **Desktop 3** and shows their file for about 30 seconds.
+
+**Hussain** · `controller/app/decoy_control.py`, line 55
+"I built the evaluation and the part that makes a block reach every decoy. When Mirage decides to block, this sends the block to every decoy, each with that decoy's own key."
+
+**Haseeb** · `controller/app/risk.py`, line 28, then `controller/app/response_engine.py`, line 76
+"I built the fake cloud storage, the threat score and the response. The score is four things added up: how far along the trail, how many attack techniques, how many baits taken, and how busy the attacker is. `execute_containment` is the block: it cuts the session, tells every decoy to refuse the address and saves evidence."
+
+**Amar** · `controller/app/engine.py`, line 21 and line 78
+"I built the website and server decoys, the detection and the dashboard. Line 21 works out which bait leaks which secret. Line 78 is what you saw in part 2: if a stolen secret is used from an address that never found it itself, it is the same hacker."
+
+**Hussain** · slide 9 (10 s)
+"Thank you. We are happy to take questions."
+
+---
+
+## Practising
+
+1. `./demo setup`
+2. `./demo run`, pressing Enter at each prompt.
+3. To go again: `./demo setup` (it clears everything and puts Mirage back to only watching).
+4. When done for the day: `./demo down`.
+
+Time a full run once with all three of you. Stop at 7:20.
 
 ## If something goes wrong
 
-| Problem | Fix (in S) |
+| Problem | Fix |
 |---|---|
-| The attack goes straight to MISSION FAILED | still blocked from the last run: `./demo reset` |
-| Every phase says no route | still isolated: `./demo reset` (it reconnects them too) |
-| Act 1 gets intercepted (the terminal said **● ACTIVE**) | wrong mode: `./demo observe`, then start the attack again |
-| `swarm` says "no extra hackers" | `./demo hackers 3` |
-| Dashboard says "Reconnecting" | the controller restarted after a mode switch; it reconnects within 3 s |
-| Anything else | `./demo down`, `./demo up`, `./demo hackers 3`, `./demo reset` (about 40 s) |
-
-## Cheat sheet
-
-| Stage (S) | Hacker (H) | Dashboard keys |
-|---|---|---|
-| `./demo up` · `down` · `status` · `show` · `key` | `./demo attack --pause 12` (slow, to explain) | **G** guide labels |
-| `./demo observe` · `active` (each also resets) | `./demo attack --pause 6` (normal) | **F** follow the track |
-| `./demo reset` (clean slate, same mode) | `./demo attack --step` (Enter per phase) | **Esc** close overlays |
-| `./demo hackers 3` · `swarm 8` | `./demo watch` (uplink monitor) | **Ctrl + scroll** zoom |
-| `./demo isolate` · `restore` · `reuse 4` | | **Intercept now** / **Release** |
+| `./demo run` says "run ./demo setup first" | Run `./demo setup`, then `./demo run` |
+| Dashboard says **Read-only** | Open the sign-in link again (`./demo key` prints it) |
+| Dashboard stops moving | Refresh the page (F5). Nothing is lost |
+| Docker not running | `sudo systemctl start docker`, then `./demo setup` |
+| Anything strange mid-demo | Keep talking. Ctrl+C, `./demo setup`, `./demo run` again: under a minute |
