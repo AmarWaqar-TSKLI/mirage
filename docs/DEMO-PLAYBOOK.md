@@ -17,7 +17,7 @@ By the time the demo starts, Hussain and Haseeb have already explained the decoy
 
 ## Get the demo ready (before class)
 
-Do this before walking in. It takes about 30 seconds if the lab was built before.
+Do this before walking in. It takes about 30 seconds if the lab was built before. (On a laptop that never ran Mirage, see *Running it on another laptop* at the end.)
 
 ```bash
 cd ~/Projects/IS_Project
@@ -151,6 +151,36 @@ Slide 8 stays up. Each person says one line about their part, then switches to *
 4. When done for the day: `./demo down`.
 
 Time a full run once with all three of you. Stop at 7:20.
+
+---
+
+## Running it on another laptop
+
+If Amar's laptop will not connect to the projector, the same demo runs on any laptop with Docker.
+
+**Days before (needs internet, 20 to 30 minutes):**
+```bash
+git clone https://github.com/AmarWaqar-TSKLI/mirage.git
+cd mirage
+./demo install
+```
+`./demo install` makes that laptop's own keys and fake credentials and builds every container. After that, nothing needs the internet.
+
+**Check it works:** `./demo setup`, then `./demo run`, then `./demo down`.
+
+**On the day:** the same as above: `./demo setup`, open the sign-in link it prints, then `./demo run`.
+
+**Slides on that laptop:** `submissions/project-presentation/Group5_presentation.pptx` (PowerPoint, LibreOffice or Google Slides), or `docs/Mirage-slides.pdf` full screen in any PDF viewer.
+
+**What the laptop needs:**
+
+| Laptop | Needs |
+|---|---|
+| Linux | Docker Engine with the Compose plugin, git, python3 |
+| macOS | Docker Desktop, git (python3 comes with the Xcode tools) |
+| Windows | Docker Desktop with WSL 2, then run every command inside the Ubuntu (WSL) terminal, with the repo cloned inside WSL |
+
+Do not run `docker system prune` on it afterwards, or the 20 to 30 minute build starts again.
 
 ## If something goes wrong
 
