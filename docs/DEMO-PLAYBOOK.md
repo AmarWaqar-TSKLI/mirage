@@ -32,7 +32,7 @@ Then open four desktops (Super + 1, 2, 3, 4 to switch). Everything for desktops 
 
 | Desktop | What to open | Notes |
 |---|---|---|
-| **1 · Slides** | `demo-day/Group5_presentation.pptx`, slideshow mode (or `demo-day/Mirage-slides.pdf` full screen) | Works offline |
+| **1 · Slides** | `demo-day/Group5_presentation.pptx`, slideshow mode | Works offline |
 | **2 · Demo** | **Left half:** browser with the sign-in link from `./demo setup` (the dashboard, port **8000**). **Right half:** a terminal in `~/Projects/IS_Project`, font made big (Ctrl + `+` three times) | The top bar of the dashboard must say **Operator**. If not, open the link again: `./demo key` prints it |
 | **3 · Code** | VS Code with the repo open, these tabs ready: `controller/app/engine.py`, `controller/app/risk.py`, `controller/app/response_engine.py`, `controller/app/decoy_control.py` | Only if the viva asks about code |
 | **4 · Report** | `demo-day/Group5_project-report.pdf` | Must be open alongside the slides and code |
@@ -169,7 +169,7 @@ cd mirage
 
 **On the day:** the same as above: `./demo setup`, open the sign-in link it prints, then `./demo run`.
 
-**Slides on that laptop:** `submissions/project-presentation/Group5_presentation.pptx` (PowerPoint, LibreOffice or Google Slides), or `demo-day/Mirage-slides.pdf` full screen in any PDF viewer.
+**Slides on that laptop:** `submissions/project-presentation/Group5_presentation.pptx` (PowerPoint, LibreOffice or Google Slides).
 
 **What the laptop needs:**
 
