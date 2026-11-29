@@ -1,15 +1,16 @@
 # Mirage: presentation playbook
 
-**9 minutes**, then 1 minute of questions. Three people, in this order:
+**5 to 7 minutes**, then the viva. Three people, in this order:
 
 | Time | Who | What |
 |---|---|---|
-| 0:00 – 1:35 | **Hussain** | Slides 1–4: intro, the problem, the idea, how it works |
-| 1:35 – 2:40 | **Haseeb** | Slides 5–6: the six baits, the threat score |
-| 2:40 – 5:40 | **Amar** | Live demo |
-| 5:40 – 7:10 | **All three** | Slide 8, work distribution: each person shows their code in VS Code |
-| 7:10 – 7:20 | **Hussain** | Slide 9: thank you, questions |
-| 7:20 – 10:00 | All | Questions (about 2½ minutes of spare time) |
+| 0:00 – 1:30 | **Hussain** | Slides 1–4: intro, the problem, the idea, how it works |
+| 1:30 – 2:30 | **Haseeb** | Slides 5–6: the six baits, the threat score |
+| 2:30 – 5:30 | **Amar** | Live demo |
+| 5:30 – 6:15 | **All three** | Slide 8, work distribution: one or two sentences each about your own part |
+| 6:15 – 6:25 | **Hussain** | Slide 9: thank you. The viva starts |
+
+Code is not shown during the presentation. In the viva any of us may be asked to explain any part of the code: read `Mirage-viva-guide.pdf`.
 
 By the time the demo starts, Hussain and Haseeb have already explained the decoys, the six baits and the threat score. **The demo does not explain the system again.** Amar runs one command and says, in a sentence, what is happening on screen.
 
@@ -27,13 +28,14 @@ sudo systemctl start docker     # only if Docker is not running
 
 `./demo setup` starts everything, puts 3 hacker machines in the lab, sets Mirage to only watch, clears the dashboard, and prints a **sign-in link** like `http://127.0.0.1:8000/#key=…`.
 
-Then open three desktops (Super + 1, 2, 3 to switch):
+Then open four desktops (Super + 1, 2, 3, 4 to switch). Everything for desktops 1 and 4 is in the `demo-day/` folder:
 
 | Desktop | What to open | Notes |
 |---|---|---|
-| **1 · Slides** | Browser: the deck, in Present mode (▶ button, top right) | Hussain and Haseeb present from here |
+| **1 · Slides** | `demo-day/Group5_presentation.pptx`, slideshow mode (or `demo-day/Mirage-slides.pdf` full screen) | Works offline |
 | **2 · Demo** | **Left half:** browser with the sign-in link from `./demo setup` (the dashboard, port **8000**). **Right half:** a terminal in `~/Projects/IS_Project`, font made big (Ctrl + `+` three times) | The top bar of the dashboard must say **Operator**. If not, open the link again: `./demo key` prints it |
-| **3 · Code** | VS Code with the repo open, these tabs ready: `controller/app/decoy_control.py`, `controller/app/risk.py`, `controller/app/response_engine.py`, `controller/app/engine.py` | For the code part after the demo |
+| **3 · Code** | VS Code with the repo open, these tabs ready: `controller/app/engine.py`, `controller/app/risk.py`, `controller/app/response_engine.py`, `controller/app/decoy_control.py` | Only if the viva asks about code |
+| **4 · Report** | `demo-day/Group5_project-report.pdf` | Must be open alongside the slides and code |
 
 Check before you start: the dashboard says **"Airspace clear"** and nothing is on the map.
 
@@ -41,7 +43,7 @@ Check before you start: the dashboard says **"Airspace clear"** and nothing is o
 
 ---
 
-## Hussain · slides 1–4 (0:00 – 1:35)
+## Hussain · slides 1–4 (0:00 – 1:30)
 
 **Slide 1 · Mirage** (15 s)
 "Hi, we are Group 5 and our project is Mirage. In one line: Mirage puts traps inside a network, catches the attackers who fall for them, and stops them on its own."
@@ -56,7 +58,7 @@ Check before you start: the dashboard says **"Airspace clear"** and nothing is o
 "Three parts. The attacker, using real hacking tools. Three decoys: a fake company website, a fake server and fake cloud storage. And Mirage. Every time the attacker touches a decoy, the decoy tells Mirage, and Mirage decides what to do."
 "Haseeb will explain what the attacker finds and how Mirage decides."
 
-## Haseeb · slides 5–6 (1:35 – 2:40)
+## Haseeb · slides 5–6 (1:30 – 2:30)
 
 **Slide 5 · Six baits** (35 s)
 "Inside the decoys we planted a trail of six baits, each leading to the next. robots.txt points to a hidden backup file. The backup file leaks a password. The password logs into our fake server, where the attacker finds cloud keys. The keys open our fake cloud storage, and inside is the prize: passwords.xlsx. Every bait is unique, so we always know what was taken and how deep the attacker got."
@@ -67,7 +69,7 @@ Check before you start: the dashboard says **"Airspace clear"** and nothing is o
 
 ---
 
-## Amar · the demo (2:40 – 5:40)
+## Amar · the demo (2:30 – 5:30)
 
 Switch to **Desktop 2**. Dashboard on the left, hacker terminal on the right.
 
@@ -125,21 +127,18 @@ Say first: "Last, a brand-new hacker, and this time Mirage is on guard from the 
 
 ---
 
-## All three · work distribution and code (5:40 – 7:10)
+## All three · work distribution (5:30 – 6:15)
 
-Slide 8 stays up. Each person says one line about their part, then switches to **Desktop 3** and shows their file for about 30 seconds.
+Slide 8 stays up. Each person says one or two sentences about their own part. No code on screen.
 
-**Hussain** · `controller/app/decoy_control.py`, line 55
-"I built the evaluation and the part that makes a block reach every decoy. When Mirage decides to block, this sends the block to every decoy, each with that decoy's own key."
+**Hussain:** "I planned the project and built the evaluation: the attack runs, the normal-user traffic and the measurements. I also built the live feed to the dashboard and the part that makes a block reach every decoy."
 
-**Haseeb** · `controller/app/risk.py`, line 28, then `controller/app/response_engine.py`, line 76
-"I built the fake cloud storage, the threat score and the response. The score is four things added up: how far along the trail, how many attack techniques, how many baits taken, and how busy the attacker is. `execute_containment` is the block: it cuts the session, tells every decoy to refuse the address and saves evidence."
+**Haseeb:** "I built the fake cloud storage with the passwords file, the threat score, and the response: slowing the attacker down, blocking it, cutting its session and saving evidence."
 
-**Amar** · `controller/app/engine.py`, line 21 and line 78
-"I built the website and server decoys, the detection and the dashboard. Line 21 works out which bait leaks which secret. Line 78 is what you saw in part 2: if a stolen secret is used from an address that never found it itself, it is the same hacker."
+**Amar:** "I built the fake website and server with the six baits, the detection engine, the dashboard, and the protections, including catching the same hacker on a new address."
 
 **Hussain** · slide 9 (10 s)
-"Thank you. We are happy to take questions."
+"Thank you." *(The viva starts.)*
 
 ---
 
@@ -150,7 +149,7 @@ Slide 8 stays up. Each person says one line about their part, then switches to *
 3. To go again: `./demo setup` (it clears everything and puts Mirage back to only watching).
 4. When done for the day: `./demo down`.
 
-Time a full run once with all three of you. Stop at 7:20.
+Time a full run once with all three of you. Stop at 6:30.
 
 ---
 
@@ -170,7 +169,7 @@ cd mirage
 
 **On the day:** the same as above: `./demo setup`, open the sign-in link it prints, then `./demo run`.
 
-**Slides on that laptop:** `submissions/project-presentation/Group5_presentation.pptx` (PowerPoint, LibreOffice or Google Slides), or `docs/Mirage-slides.pdf` full screen in any PDF viewer.
+**Slides on that laptop:** `submissions/project-presentation/Group5_presentation.pptx` (PowerPoint, LibreOffice or Google Slides), or `demo-day/Mirage-slides.pdf` full screen in any PDF viewer.
 
 **What the laptop needs:**
 
