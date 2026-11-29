@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
 # Stage helper for the live demo. Run from the repo root on the host.
 #
+#   FIRST TIME ON A NEW LAPTOP (with internet, 20 to 30 minutes)
+#   ./demo install          keys, every image, and the fake credentials
+#
 #   BEFORE CLASS
 #   ./demo setup            lab up, 3 hackers, Mirage only watching, board clear; prints the dashboard link
 #
@@ -68,7 +71,21 @@ case "${1:-help}" in
         say "starting the lab…"; docker compose --profile eval up -d >/dev/null 2>&1; wait_api
         say "lab is up · mode ${B}$(mode)${X}"; signin ;;
     key) signin ;;
+    install)
+        # First time on a new laptop, with internet: keys, every image, and this deployment's fake credentials.
+        docker info >/dev/null 2>&1 || { echo "${R}Docker is not running:${X} start Docker first"; exit 1; }
+        python3 tools/gen_secrets.py
+        say "building every image (needs internet; the first time takes 20 to 30 minutes)…"
+        docker compose --profile eval build || { echo "${R}build failed${X}"; exit 1; }
+        if [ ! -s config/honeytokens.local.json ]; then
+            [ -d config/honeytokens.local.json ] && rmdir config/honeytokens.local.json
+            docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/config:/cfg" --entrypoint python mirage-controller -c \
+                "from pathlib import Path; from mirage_common.honeytokens import generate; generate(Path('/cfg/honeytokens.json'), Path('/cfg/honeytokens.local.json'))"
+            say "generated this laptop's fake credentials"
+        fi
+        say "installed. Now: ./demo setup" ;;
     setup)
+        [ -f .env ] && [ -s config/honeytokens.local.json ] || { echo "${R}first time on this laptop? run ./demo install${X}"; exit 1; }
         # Everything before the audience arrives: lab up, three hackers, Mirage only watching, board cleared.
         docker info >/dev/null 2>&1 || { echo "${R}Docker is not running:${X} sudo systemctl start docker"; exit 1; }
         "$0" up >/dev/null; "$0" hackers 3 >/dev/null; set_mode observe >/dev/null; reset >/dev/null
@@ -161,5 +178,5 @@ case "${1:-help}" in
     down)
         for k in $(hackers); do [ "$k" = 1 ] || docker rm -f "$(name_of "$k")" >/dev/null; done
         docker compose --profile eval down >/dev/null 2>&1; say "lab stopped" ;;
-    *) sed -n "2,31p" "$0" | sed 's/^# \{0,1\}//' ;;
+    *) sed -n "2,34p" "$0" | sed 's/^# \{0,1\}//' ;;
 esac
